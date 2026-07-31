@@ -4,10 +4,17 @@
 
 import { create } from 'zustand'
 import { STORAGE_KEYS, TASK_STATUS, UPDATE_TYPE } from '../constants'
-import { loadUserTasks, saveUserTasks } from '../utils/storage'
+import { loadUserTasks, saveUserTasks, saveToStorage, loadFromStorage } from '../utils/storage'
 import { generateId } from '../utils/helpers'
-import { createSampleTasks } from '../data'
 import { searchTasks, filterTasks, sortTasks } from '../utils/calculate'
+
+// Storage version migration — clear old seeded/mock data on first load
+const STORAGE_VERSION = '2'
+const storedVersion = loadFromStorage('kanban_version', '1')
+if (storedVersion !== STORAGE_VERSION) {
+  saveToStorage('kanban_tasks', {})
+  saveToStorage('kanban_version', STORAGE_VERSION)
+}
 
 export const useTaskStore = create((set, get) => ({
   // ----- State -----
@@ -25,16 +32,11 @@ export const useTaskStore = create((set, get) => ({
 
   /**
    * Initialize the store for the logged-in user.
-   * Loads their tasks from localStorage, seeding samples if it's a brand new user.
+   * Loads their tasks from localStorage, or starts with an empty board for new users.
    */
   initForUser: (username) => {
     if (!username) return
-    let tasks = loadUserTasks(username)
-    // First-time user? seed with sample tasks so the board isn't empty.
-    if (!tasks || tasks.length === 0) {
-      tasks = createSampleTasks(username)
-      saveUserTasks(username, tasks)
-    }
+    const tasks = loadUserTasks(username) || []
     set({ tasks, currentUsername: username })
   },
 
