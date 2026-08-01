@@ -15,6 +15,7 @@ const VARIANTS = {
     'bg-red-600 hover:bg-red-700 text-white shadow-sm hover:shadow-md',
   outline:
     'bg-transparent border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200',
+  none:'bg-brand-600 hover:bg-brand-700 text-black hover:text-white shadow-sm hover:shadow-md',
 }
 
 const SIZES = {

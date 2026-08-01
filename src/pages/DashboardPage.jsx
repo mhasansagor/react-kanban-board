@@ -2,7 +2,7 @@
 // DashboardPage — main dashboard with all analytics
 // ============================================================
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from "react";
 import {
   CheckSquare,
   CircleDot,
@@ -16,39 +16,39 @@ import {
   Sparkles,
   Layers,
   Timer,
-} from 'lucide-react'
-import StatCard from '../components/dashboard/StatCard'
-import DashboardCard from '../components/dashboard/DashboardCard'
-import CompletionRate from '../components/dashboard/CompletionRate'
-import RecentActivity from '../components/dashboard/RecentActivity'
-import UpcomingTasks from '../components/dashboard/UpcomingTasks'
-import Button from '../components/common/Button'
-import EmptyState from '../components/common/EmptyState'
-import { useAuth } from '../hooks/useAuth'
-import { useTasks } from '../hooks/useTasks'
-import { useDashboardStore } from '../stores/dashboardStore'
-import { computeDashboardStats } from '../utils/calculate'
-import { TASK_STATUS, PRIORITY_OPTIONS } from '../constants'
-import { cn, truncate } from '../utils/helpers'
-import { formatDate, formatRelativeTime } from '../utils/format'
+} from "lucide-react";
+import StatCard from "../components/dashboard/StatCard";
+import DashboardCard from "../components/dashboard/DashboardCard";
+import CompletionRate from "../components/dashboard/CompletionRate";
+import RecentActivity from "../components/dashboard/RecentActivity";
+import UpcomingTasks from "../components/dashboard/UpcomingTasks";
+import Button from "../components/common/Button";
+import EmptyState from "../components/common/EmptyState";
+import { useAuth } from "../hooks/useAuth";
+import { useTasks } from "../hooks/useTasks";
+import { useDashboardStore } from "../stores/dashboardStore";
+import { computeDashboardStats } from "../utils/calculate";
+import { TASK_STATUS, PRIORITY_OPTIONS } from "../constants";
+import { cn, truncate } from "../utils/helpers";
+import { formatDate, formatRelativeTime } from "../utils/format";
 
 export default function DashboardPage({ onTaskClick, onCreateTask }) {
-  const { username } = useAuth()
-  const { tasks } = useTasks()
-  const [selectedTaskId, setSelectedTaskId] = useState(null)
+  const { username } = useAuth();
+  const { tasks } = useTasks();
+  const [selectedTaskId, setSelectedTaskId] = useState(null);
 
   // Compute stats whenever tasks change
-  const stats = useMemo(() => computeDashboardStats(tasks), [tasks])
+  const stats = useMemo(() => computeDashboardStats(tasks), [tasks]);
 
   // Sync to dashboard store for any external consumers
   useEffect(() => {
-    useDashboardStore.getState().refresh(tasks)
-  }, [tasks])
+    useDashboardStore.getState().refresh(tasks);
+  }, [tasks]);
 
   const handleTaskClickFromActivity = (taskRef) => {
-    const task = tasks.find((t) => t.id === taskRef.id)
-    if (task) onTaskClick?.(task)
-  }
+    const task = tasks.find((t) => t.id === taskRef.id);
+    if (task) onTaskClick?.(task);
+  };
 
   return (
     <div className="space-y-6">
@@ -68,16 +68,21 @@ export default function DashboardPage({ onTaskClick, onCreateTask }) {
               Hello, {username}!
             </h1>
             <p className="text-brand-100 mt-1.5 text-sm lg:text-base">
-              You have{' '}
-              <span className="font-semibold text-white">{stats.inProgress}</span> task
-              {stats.inProgress !== 1 ? 's' : ''} in progress and{' '}
-              <span className="font-semibold text-white">{stats.todo}</span> to start.
+              You have{" "}
+              <span className="font-semibold text-white">
+                {stats.inProgress}
+              </span>{" "}
+              task
+              {stats.inProgress !== 1 ? "s" : ""} in progress and{" "}
+              <span className="font-semibold text-white">{stats.todo}</span> to
+              start.
             </p>
           </div>
           <Button
             onClick={onCreateTask}
             className="bg-white text-black hover:text-white hover:bg-brand-50"
             size="lg"
+            variant="none"
           >
             <Plus size={18} />
             New Task
@@ -163,7 +168,7 @@ export default function DashboardPage({ onTaskClick, onCreateTask }) {
         {/* Overdue */}
         <DashboardCard
           title="Overdue Tasks"
-          description={`${stats.overdueTasks.length} task${stats.overdueTasks.length !== 1 ? 's' : ''} past due date`}
+          description={`${stats.overdueTasks.length} task${stats.overdueTasks.length !== 1 ? "s" : ""} past due date`}
         >
           {stats.overdueTasks.length === 0 ? (
             <EmptyState
@@ -179,7 +184,10 @@ export default function DashboardPage({ onTaskClick, onCreateTask }) {
                   onClick={() => onTaskClick?.(task)}
                   className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors text-left group"
                 >
-                  <AlertTriangle size={16} className="text-red-500 flex-shrink-0" />
+                  <AlertTriangle
+                    size={16}
+                    className="text-red-500 flex-shrink-0"
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
                       {truncate(task.title, 35)}
@@ -197,7 +205,7 @@ export default function DashboardPage({ onTaskClick, onCreateTask }) {
         {/* Near deadline */}
         <DashboardCard
           title="Near Deadline"
-          description={`${stats.nearDeadlineTasks.length} task${stats.nearDeadlineTasks.length !== 1 ? 's' : ''} due in ≤3 days`}
+          description={`${stats.nearDeadlineTasks.length} task${stats.nearDeadlineTasks.length !== 1 ? "s" : ""} due in ≤3 days`}
         >
           {stats.nearDeadlineTasks.length === 0 ? (
             <EmptyState
@@ -230,14 +238,20 @@ export default function DashboardPage({ onTaskClick, onCreateTask }) {
         </DashboardCard>
 
         {/* Upcoming due */}
-        <DashboardCard title="Upcoming Due Tasks" description="Next 5 tasks due">
+        <DashboardCard
+          title="Upcoming Due Tasks"
+          description="Next 5 tasks due"
+        >
           <UpcomingTasks tasks={stats.upcomingDue} onTaskClick={onTaskClick} />
         </DashboardCard>
       </div>
 
       {/* Recent completed + Recent updated */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <DashboardCard title="Recently Completed" description="Last 5 finished tasks">
+        <DashboardCard
+          title="Recently Completed"
+          description="Last 5 finished tasks"
+        >
           {stats.recentCompleted.length === 0 ? (
             <EmptyState
               icon={CheckSquare}
@@ -253,7 +267,10 @@ export default function DashboardPage({ onTaskClick, onCreateTask }) {
                   className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left group"
                 >
                   <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center flex-shrink-0">
-                    <CheckSquare size={14} className="text-emerald-600 dark:text-emerald-400" />
+                    <CheckSquare
+                      size={14}
+                      className="text-emerald-600 dark:text-emerald-400"
+                    />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
@@ -269,7 +286,10 @@ export default function DashboardPage({ onTaskClick, onCreateTask }) {
           )}
         </DashboardCard>
 
-        <DashboardCard title="Recently Updated" description="Last 5 touched tasks">
+        <DashboardCard
+          title="Recently Updated"
+          description="Last 5 touched tasks"
+        >
           {stats.recentUpdated.length === 0 ? (
             <EmptyState
               icon={Activity}
@@ -279,7 +299,9 @@ export default function DashboardPage({ onTaskClick, onCreateTask }) {
           ) : (
             <div className="space-y-2">
               {stats.recentUpdated.map((task) => {
-                const priority = PRIORITY_OPTIONS.find((p) => p.value === task.priority)
+                const priority = PRIORITY_OPTIONS.find(
+                  (p) => p.value === task.priority,
+                );
                 return (
                   <button
                     key={task.id}
@@ -288,22 +310,22 @@ export default function DashboardPage({ onTaskClick, onCreateTask }) {
                   >
                     <div
                       className={cn(
-                        'w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0',
+                        "w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0",
                         task.status === TASK_STATUS.DONE
-                          ? 'bg-emerald-100 dark:bg-emerald-900/40'
+                          ? "bg-emerald-100 dark:bg-emerald-900/40"
                           : task.status === TASK_STATUS.IN_PROGRESS
-                          ? 'bg-amber-100 dark:bg-amber-900/40'
-                          : 'bg-slate-100 dark:bg-slate-800'
+                            ? "bg-amber-100 dark:bg-amber-900/40"
+                            : "bg-slate-100 dark:bg-slate-800",
                       )}
                     >
                       <Activity
                         size={14}
                         className={cn(
                           task.status === TASK_STATUS.DONE
-                            ? 'text-emerald-600 dark:text-emerald-400'
+                            ? "text-emerald-600 dark:text-emerald-400"
                             : task.status === TASK_STATUS.IN_PROGRESS
-                            ? 'text-amber-600 dark:text-amber-400'
-                            : 'text-slate-500'
+                              ? "text-amber-600 dark:text-amber-400"
+                              : "text-slate-500",
                         )}
                       />
                     </div>
@@ -316,12 +338,12 @@ export default function DashboardPage({ onTaskClick, onCreateTask }) {
                       </p>
                     </div>
                   </button>
-                )
+                );
               })}
             </div>
           )}
         </DashboardCard>
       </div>
     </div>
-  )
+  );
 }
